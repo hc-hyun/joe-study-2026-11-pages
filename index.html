@@ -239,6 +239,21 @@ function openReader(frame) {
         const dialog = event.target.closest('.lesson-reference');
         if (dialog && event.target.closest('button[data-close],a[href]')) dialog.close();
       });
+      const first = doc.createElement('button');
+      first.type = 'button';
+      first.className = 'page-step';
+      first.textContent = '처음부터';
+      first.style.cssText = 'width:auto;padding-inline:8px;white-space:nowrap;font:inherit;font-size:13px';
+      select.after(first);
+      first.onclick = () => {
+        const view = currentRoute().view;
+        const target = doc.querySelector(view === 'quiz' ? '.spread' : '.slide-sheet');
+        const hash = '#' + subject + '-' + view + '/' + target.id;
+        if (location.hash === hash) {
+          frame.contentWindow.closeAnswer();
+          jumpToLesson(frame);
+        } else location.hash = hash;
+      };
       select.onchange = () => location.hash = subject + '-' + currentRoute().view + '/' + select.value;
       doc.addEventListener('keydown', readerArrow);
       const fit = () => fitSlide(frame);
