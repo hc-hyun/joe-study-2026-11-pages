@@ -240,6 +240,20 @@ function openReader(frame) {
         if (dialog && event.target.closest('button[data-close],a[href]')) dialog.close();
       });
       select.onchange = () => location.hash = subject + '-' + currentRoute().view + '/' + select.value;
+      for (const hint of doc.querySelectorAll('.answer-hint')) {
+        hint.textContent = '채점한 답은 15초 뒤 또는 마우스가 문제 밖으로 나가면 지워져요.';
+      }
+      doc.addEventListener('pointerleave', event => {
+        const question = event.target;
+        if (event.pointerType !== 'mouse' || !question.matches?.('.desk .question')) return;
+        const form = question.querySelector('form[data-grade]');
+        if (form) {
+          form.reset();
+          frame.contentWindow.clearFeedback(form);
+        }
+        const model = question.querySelector('details.model[open]');
+        if (model) model.open = false;
+      }, true);
       doc.addEventListener('keydown', readerArrow);
       const fit = () => fitSlide(frame);
       frame.contentWindow.addEventListener('resize', () => {
