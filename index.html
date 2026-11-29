@@ -134,7 +134,7 @@ function setupStudyDisclosures(doc, kind) {
     'ethics-comic': 'details#index',
     'ethics-guide': '.question .feedback details, .question details.model'
   };
-  if (!selectors[kind] || doc.getElementById('study-disclosure-style')) return;
+  if ((kind !== 'tech-guide' && !selectors[kind]) || doc.getElementById('study-disclosure-style')) return;
   const style = doc.createElement('style');
   style.id = 'study-disclosure-style';
   style.textContent = `
@@ -147,6 +147,33 @@ function setupStudyDisclosures(doc, kind) {
     details.study-explanation > summary {display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:2px 10px;color:#1746a2;background:#edf4ff;border-radius:6px}
     .study-explanation > summary .ui-icon {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
     .study-explanation:not([open]) > summary :is(.study-when-open,line),.study-explanation[open] > summary .study-when-shut {display:none}
+    @media screen {
+      :root .study-reading-fold > summary {
+        display:block!important;position:relative;box-sizing:border-box;width:100%!important;max-width:100%;
+        min-height:36px;padding:7px 2.8em 7px .75em!important;list-style:none!important;cursor:pointer;text-align:start;
+        border:1px solid #b3ceca;border-radius:8px;background:#f1f8f6;color:#204c49;line-height:1.4;
+      }
+      .study-reading-fold > summary::-webkit-details-marker {display:none}
+      .study-reading-fold > summary::before,.study-reading-fold > summary::after {
+        content:"";position:absolute;top:50%;box-sizing:border-box;pointer-events:none;
+      }
+      .study-reading-fold > summary::before {
+        inset-inline-end:.55em;width:1.55em;height:1.55em;transform:translateY(-50%);border-radius:50%;background:#d6eae4;
+      }
+      .study-reading-fold > summary::after {
+        inset-inline-end:1.1em;width:.45em;height:.45em;border:solid #25665f;border-width:0 2px 2px 0;
+        transform:translateY(-70%) rotate(45deg);
+      }
+      :root .study-reading-fold[open] > summary {background:#e1f2ec;border-color:#83b2a4}
+      .study-reading-fold[open] > summary::before {background:#20675c}
+      .study-reading-fold[open] > summary::after {border-color:white;transform:translateY(-27%) rotate(225deg)}
+      .study-reading-fold > summary:focus-visible {outline:2px solid #1746a2;outline-offset:-2px}
+    }
+    @media screen and (any-pointer:coarse) { :root .study-reading-fold > summary {min-height:44px} }
+    @media screen and (prefers-reduced-motion:no-preference) {
+      .study-reading-fold > summary::after {transition:transform 160ms ease-out}
+      .study-reading-fold[open]::details-content {animation:study-explanation-in 150ms ease-out}
+    }
     @media(pointer:coarse){details.study-explanation > summary {min-height:44px}}
     @media screen and (prefers-reduced-motion:no-preference) {
       .study-directory > summary::after {transition:transform 170ms ease-out}
@@ -160,8 +187,14 @@ function setupStudyDisclosures(doc, kind) {
     @keyframes study-explanation-in {from{opacity:.2}to{opacity:1}}
   `;
   doc.head.append(style);
-  for (const details of doc.querySelectorAll(selectors[kind])) {
+  for (const details of doc.querySelectorAll('details')) {
     const summary = details.querySelector(':scope > summary');
+    if (!summary) continue;
+    if (!selectors[kind] || !details.matches(selectors[kind])) {
+      // Image cards and swatches with their own controls keep their original layout.
+      if (!summary.childElementCount) details.classList.add('study-reading-fold');
+      continue;
+    }
     if (kind === 'ethics-guide') {
       const title = details.matches('.model') ? '예시 답안과 채점 기준' : '풀이';
       details.classList.add('study-disclosure', 'study-explanation');
@@ -241,10 +274,10 @@ function setupStudyInk(doc, kind) {
     return;
   }
   const controls = {
-    'tech-guide': 'button.check, button.show',
-    'ethics-guide': 'button.check, details.study-disclosure>summary',
-    'tech-comic': '#toc>summary, .check>details>summary, .swatch-card>details>summary',
-    'ethics-comic': '#index>summary, details.answer>summary',
+    'tech-guide': 'button.check, button.show, .study-reading-fold>summary',
+    'ethics-guide': 'button.check, details.study-disclosure>summary, .study-reading-fold>summary',
+    'tech-comic': '#toc>summary, .study-reading-fold>summary',
+    'ethics-comic': '#index>summary, .study-reading-fold>summary',
     'hanja-comic': '.card-turn'
   }[kind];
   if (!controls || doc.getElementById('study-press-ink')) return;
